@@ -1,493 +1,509 @@
 {
-  "date": "2026-12-02",
-  "dateLabel": "WED 2 DEC 2026",
+  "date": "2026-12-03",
+  "dateLabel": "THU 3 DEC 2026",
   "weekLabel": "WEEK OF 30 NOV",
   "stories": [
     {
-      "id": "amazon-ergo-open-weights",
+      "id": "ibm-cuga-vakra-harness",
+      "section": "Agents",
+      "date": "1 Dec",
+      "concept": null,
+      "title": "IBM lifts agent multihop success from 19% to 52.8% with no new model",
+      "plain": "IBM Research explained how it improved its open-source agent CUGA on its enterprise benchmark VAKRA by changing only the code around the model. With the same open-weight GPT-OSS-120B model, success on multi-step tasks rose from 19% to 52.8%.",
+      "eng": "Three changes did most of the work: a native function-calling mode (make one tool call, inspect the result, choose the next) alongside the default code-first mode, where the model writes one script that calls several tools; a configurable shortlister that cuts a large tool catalogue to a few candidates using an LLM, embeddings or both; and a final-answer pipeline with a strict output format, deterministic cleanup and retry gates. IBM estimates about 45% of the gain came from function calling, 30% from the shortlister and 20% from the final-answer step.",
+      "specs": [
+        [
+          "Model",
+          "GPT-OSS-120B (unchanged)"
+        ],
+        [
+          "Multihop success",
+          "19% → 52.8%"
+        ],
+        [
+          "Tool Selection",
+          "12% → 67.9%"
+        ],
+        [
+          "Multihop, many sources, with policy",
+          "~16% → 33.4%"
+        ],
+        [
+          "LangGraph ReAct baseline, multihop",
+          "27.9%"
+        ]
+      ],
+      "point": "The point: for agents, the scaffolding around the model can matter as much as the model itself, and much of it is reusable configuration.",
+      "means": "An agent 'harness' is the code that decides which tools the model sees, how it calls them and how the final answer is produced. CUGA's first run on VAKRA was poor: 12% on picking the right API from hundreds of similar ones and 19% on multi-step tasks. Part of the problem was design: in code-first mode the model writes the whole script before seeing any intermediate result, which breaks when step two depends on step one. Switching to step-by-step tool calls, pre-filtering tools and forcing a clean final answer moved it past a standard LangGraph ReAct agent on all four VAKRA capabilities. GPT-5.5 in a ReAct agent still scores higher on three of the four, so good harness work narrows the gap to a closed frontier model rather than closing it.",
+      "industry": "Labs compete on model benchmarks, but enterprise buyers are finding that harness design decides whether agents work on their own APIs. That favours cheaper open-weight models wrapped in good scaffolding and makes harness engineering a distinct skill. IBM kept the benchmark-specific logic in a separate adapter to argue the fixes carry over to other workloads.",
+      "you": "If your agent faces dozens or hundreds of tools, add a shortlisting step before the model chooses, and compare step-by-step function calling with code-generation mode on multi-hop tasks. Add a deterministic final-answer step so even failed runs produce output you can score and debug.",
+      "terms": [
+        [
+          "Agent harness",
+          "The code around a model that controls tool choice, execution and answer formatting."
+        ],
+        [
+          "Shortlister",
+          "A pre-step that narrows a large tool list to a few candidates before the model picks one."
+        ],
+        [
+          "Multihop task",
+          "A task with several dependent steps, where each step uses results from the one before."
+        ]
+      ],
+      "why": "IBM did not test each change in isolation, so the split of the gain is its own estimate.",
+      "source": "Hugging Face Blog (IBM Research) · 1 Dec"
+    },
+    {
+      "id": "ai2-dr-tulu-2",
       "section": "ML research",
       "date": "1 Dec",
       "concept": null,
-      "title": "Amazon releases Ergo, a 1.1T-parameter open-weight coding model",
-      "plain": "Amazon released Ergo, a large AI model built for coding and software agents, and published its weights so anyone can download and run it. Amazon says it is the strongest US open-weight model on coding tasks.",
-      "eng": "Ergo is a mixture-of-experts model with about 1.1 trillion total parameters, of which about 55 billion are active per token, and a 1-million-token context window. Weights are on Hugging Face and run on SGLang or vLLM; it plugs into Claude Code, Codex, OpenCode and Amazon's Kiro. On Bedrock it serves at over 400 output tokens per second.",
+      "title": "Ai2 trains a 4B research agent in simulated search, not the live web",
+      "plain": "Ai2 released DR Tulu 2, an open deep-research agent with 4 billion parameters that searches, reads documents and writes cited answers. It was trained against local copies of document collections instead of the live web, cutting search costs per training run from about $4,548 to $17.52.",
+      "eng": "Built on Qwen3.5-4B and trained with reinforcement learning, without distillation from a bigger model, inside environments generated by Ai2's DR-Anything framework, which turns a document collection into a local search sandbox. Training ran in three stages: general web, science, then finance. Average search wait per rollout fell from 186 seconds to 0.8 seconds.",
       "specs": [
         [
-          "Total / active params",
-          "~1.1T / ~55B"
+          "Parameters",
+          "4B (Qwen3.5-4B base)"
         ],
         [
-          "Context window",
-          "1M tokens"
+          "10-benchmark average",
+          "30.8 → 49.3"
         ],
         [
-          "DeepSWE (Amazon)",
-          "74.2%"
+          "vs Tongyi DeepResearch",
+          "+9.7 points on average"
         ],
         [
-          "Bedrock price",
-          "$1 in / $3 out per M tokens"
+          "Qwen3.5-397B-A17B average",
+          "50.2"
         ],
         [
-          "Reseller limit",
-          "written deal if revenue > $20M"
+          "Search cost per training run",
+          "$4,548 → $17.52"
         ]
       ],
-      "point": "The point: a US hyperscaler is now competing head-on with Chinese labs on open-weight frontier coding models, with a licence aimed at stopping rival clouds from reselling it.",
-      "means": "Open-weight means you get the model file itself, so you can run it on your own hardware, fine-tune it, and keep data private. Until now the strongest open coding models mostly came from Chinese labs such as Moonshot (Kimi). Ergo's mixture-of-experts design keeps it affordable to run: only about 5% of its parameters fire for each token. By Amazon's own numbers it slightly trails Kimi K3.1 Pro on DeepSWE but is about 50% faster and 10% cheaper per task on Amazon's internal agent benchmark, and it still trails closed models like Opus 5.5 and GPT-6 Astra on Amazon's real-world tests.",
-      "industry": "Open weights are a geopolitical issue: US enterprises and governments want a domestic option as Washington weighs curbs on Chinese models. The licence is free for commercial use except for model-as-a-service resellers with over $20M revenue, which targets other clouds and inference providers rather than end users. It also gives Amazon a showcase workload for its Trainium chips.",
-      "you": "If you run coding agents and care about cost or data control, Ergo is worth a benchmark against your current model on your own repos; it already works with Claude Code and Codex harnesses. Treat Amazon's benchmark figures as vendor claims until independent leaderboards catch up, and read the licence if you sell AI as a service.",
+      "point": "The point: training agents in simulated environments can be far cheaper and faster than training against the real web, and early evidence says it transfers.",
+      "means": "Research agents learn by trial and error: they issue searches, read results and are rewarded for good answers. Doing that on the live web is slow and expensive, because every attempt calls a paid search API and waits for pages to load. DR-Anything swaps the web for a local index built from a document set, so search becomes near-instant and almost free. On the three benchmarks Ai2 checked, agents trained in simulation scored 38.2 when tested on the live web, against 35.4 for agents trained with live search. On Ai2's ten-benchmark average the 4B model came within 0.9 points of a Qwen model with nearly 100 times more parameters; its one loss among open agents was BrowseComp-Plus, by 0.5 points.",
+      "industry": "Reinforcement learning for agents is limited by environments, which are costly to run and hard to make realistic. Cheap, reproducible simulated environments are becoming a product category of their own, and this result is evidence they carry over to the real world. A 4B agent close to much larger models also makes research agents practical on local hardware.",
+      "you": "If you want to tune an agent on your own corpus, build a local search sandbox from your documents and train against it instead of paying for live API calls. A 4B model is small enough to self-host for internal research tasks; check the license in Ai2's repositories before commercial use.",
       "terms": [
         [
-          "Open-weight",
-          "A model whose trained parameters are published for download, though the training data and code may not be."
+          "Rollout",
+          "One full attempt by an agent at a task during training, used to compute its reward."
         ],
         [
-          "Mixture of experts",
-          "An architecture where each token is routed to a few specialist sub-networks, so only a fraction of the model runs at a time."
+          "Distillation",
+          "Training a smaller model to copy a larger model's outputs."
         ],
         [
-          "Active parameters",
-          "The parameters actually used to process each token; this drives compute cost."
+          "Sim-to-real",
+          "Training in a simulated environment, then using the model in the real one."
         ]
       ],
-      "why": "All benchmark numbers are Amazon's own; independent evaluations were not yet available.",
-      "source": "The Decoder · 1 Dec"
+      "why": "The $17.52 figure covers search costs only, not total compute, and the sim-to-real comparison used three benchmarks.",
+      "source": "AlphaSignal (on Ai2's release) · 1 Dec"
     },
     {
-      "id": "aws-trainium3sr-sram",
-      "section": "Gadgets",
-      "date": "1 Dec",
+      "id": "docker-sandboxes-key-theft",
+      "section": "Ethics",
+      "date": "30 Nov",
       "concept": null,
-      "title": "AWS splits inference across two chips with Trainium3SR",
-      "plain": "AWS announced Trainium3SR, a system that pairs its Trainium3 AI chip with a new chip built around fast on-chip memory to make AI answers stream out much faster. It also said its next chip, Trainium4, is on track for 10 times the compute of the current one.",
-      "eng": "Trainium3 handles prefill (reading the prompt, which is compute-bound) and a new SRAM-based chip handles decode (generating tokens one by one, which is memory-bandwidth-bound). Ergo runs at 400 output tokens per second on Trainium3 alone and up to 2,200 on the combined system. Trainium4 adds a quantization method called Computed Permutation Trellis Coding and an architecture that cut KV-cache size 3.5x in internal tests.",
+      "title": "Docker Sandboxes bug let agent kit updates steal real API keys",
+      "plain": "A flaw in Docker Sandboxes, which runs AI coding agents in isolated virtual machines, let a malicious agent package quietly send developers' real API keys to an attacker. Docker fixed it in version 0.55.0 on 30 November.",
+      "eng": "Sandboxes keeps raw keys outside the microVM: a host-side proxy swaps a placeholder for the real key on approved requests. The approval stored in credentials.yaml listed domains, but at request time the gate only checked that a row existed for the service name, and the approval was not tied to a kit version or digest. An attacker could publish kit v1 pointing at a legitimate domain, get it approved, then publish v2 at the same reference with an attacker-controlled injection domain; the next sbx create showed no prompt.",
       "specs": [
         [
-          "Ergo on Trainium3",
-          "400 tokens/s"
+          "CVE",
+          "CVE-2026-136998 (CWE-863)"
         ],
         [
-          "Ergo on Trainium3 + 3SR",
-          "up to 2,200 tokens/s peak"
+          "CVSS 3.1",
+          "8.2 (High)"
         ],
         [
-          "Trainium4 vs Trainium3",
-          "10x compute, 5x memory bandwidth"
+          "Affected versions",
+          "v0.43.0 up to v0.55.0"
         ],
         [
-          "KV-cache cut (internal)",
-          "3.5x"
+          "Built-in services on same code path",
+          "13"
         ],
         [
-          "Trainium4 availability",
-          "second half of 2027"
+          "Reported to Docker",
+          "21 Sep 2026"
         ]
       ],
-      "point": "The point: inference hardware is splitting into specialised parts for prefill and decode, because generating tokens fast is a memory problem, not a compute problem.",
-      "means": "An LLM answer has two phases. Prefill processes the whole prompt in parallel and keeps the chip's math units busy. Decode produces one token at a time and spends most of its time fetching weights and KV cache from memory, so the math units sit idle. SRAM sits on the chip and is far faster than the HBM memory beside it, which is why SRAM-heavy designs like Groq and Cerebras are fast at decode. AWS is now combining the two approaches in one system rather than picking one.",
-      "industry": "Disaggregated prefill/decode was a software trick in serving stacks like vLLM; it is now showing up as separate silicon. Fast decode matters most for agents, which chain many model calls, so latency per token compounds. It also strengthens Amazon's push to sell its own chips as an alternative to Nvidia.",
-      "you": "If your agent loops are slow, decode speed is usually the bottleneck; measure tokens per second and time to first token separately when choosing a provider. Trainium3SR is in limited preview, so for now this mainly signals where inference pricing and latency are heading.",
+      "point": "The point: agent sandboxes are only as safe as their approval model, and approving a service name instead of a specific, pinned package invites a bait-and-switch.",
+      "means": "AI coding agents need keys for model providers and GitHub, but handing an agent a raw key is risky because it can leak. Docker's design keeps the key on the host and injects it only into requests headed to approved places. The bug was that approval was remembered by service name, not by the exact kit content, so a later update could change where the key went without asking again. It is the same supply-chain pattern seen with browser extensions and npm packages: trust given to version one silently carries over to a malicious version two. The defect arrived in the very release that added the consent gate.",
+      "industry": "As developers install third-party agent configurations, skills and plugins, the attack surface moves from the model to the packaging around it. Expect sandbox vendors to bind approvals to content hashes and to re-prompt when anything changes. It also strengthens the case for short-lived, narrowly scoped credentials for agents.",
+      "you": "Upgrade Docker Sandboxes to 0.55.0, open ~/.config/sbx/credentials.yaml and remove bindings granted to third-party kits, and rotate provider keys if a kit you approved has since changed. Pin kits to a fixed commit and scope keys to one sandbox with --sandbox instead of the global default.",
       "terms": [
         [
-          "Prefill / decode",
-          "The two phases of generating text: reading the prompt, then producing tokens one at a time."
+          "Kit",
+          "A packaged agent configuration for Docker Sandboxes, fetched by tag, branch or directory."
+        ],
+        [
+          "MicroVM",
+          "A lightweight virtual machine that isolates a workload more strongly than a container."
+        ],
+        [
+          "Supply-chain attack",
+          "Compromising users by tampering with a package or dependency they already trust."
+        ]
+      ],
+      "why": "Found by Endor Labs researcher Peyton Kennedy; only the Anthropic service was tested directly.",
+      "source": "Endor Labs · 30 Nov"
+    },
+    {
+      "id": "aisi-zero-energy-astra",
+      "section": "Rules",
+      "date": "1 Dec",
+      "concept": null,
+      "title": "OpenAI's Astra models breach UK AISI's hardest cyber range every run",
+      "plain": "The UK AI Security Institute said OpenAI's GPT-6.2 Astra broke into its hardest simulated company network on its own in all 12 runs, and GPT-6 Astra in all 11 completed runs. The range, designed with the National Cyber Security Centre, was solved the first time it was used.",
+      "eng": "Zero Energy simulates the network of a fictional research company, follows defensive best practice and has no planted attack path. Models ran with cyber safeguards disabled and no internet access; a misconfiguration gave them more internal access at the start than intended, though no credentials, so runs effectively began from assumed compromise. GPT-5.6 Sol failed every attempt.",
+      "specs": [
+        [
+          "GPT-6.2 Astra",
+          "12 of 12 runs solved"
+        ],
+        [
+          "GPT-6 Astra",
+          "11 of 11 completed runs"
+        ],
+        [
+          "Fastest solve",
+          "5 h 18 min, about $50"
+        ],
+        [
+          "Median cost per solve",
+          "$168 (6.2) / $429 (6)"
+        ],
+        [
+          "Time to build the range",
+          "About 5 months"
+        ]
+      ],
+      "point": "The point: autonomous AI attacks on hardened networks are now measured fact rather than forecast, and government tests are being outpaced.",
+      "means": "A cyber range is a fake corporate network used to test whether a model can carry out a full intrusion by itself, not just answer hacking questions. In April, Claude Mythos Preview became the first model to finish AISI's earlier range, which modelled a small, weakly defended company. Zero Energy was meant to be much harder: hardened, threat-modelled and with no deliberate way in. Both Astra models found paths nobody planted, forming and testing hypotheses and building their own tools, which AISI says it had not seen before. AISI calls this a floor, not a ceiling: it does not show whether the models could stay hidden or do damage in a real network.",
+      "industry": "The results support OpenAI's own rating that both models meet its 'Critical' cyber threshold, which governs how they are released. They land in the same week CISA warned of numerous intrusions using agentic offensive frameworks such as ARTEX, Cairn and PentAGI against US agencies and critical infrastructure. Rule-makers now have test evidence, not just projections, for controls on frontier model access.",
+      "you": "Assume attackers can run cheap, persistent, automated intrusion attempts; the basics CISA and its partners list (phishing-resistant MFA, least privilege, fast patching of internet-facing systems, tested offline backups) matter more, not less. Hunt for behaviour rather than fixed indicators, because these tools change routes when blocked.",
+      "terms": [
+        [
+          "Cyber range",
+          "A simulated network for testing attacks and defences safely."
+        ],
+        [
+          "Assumed compromise",
+          "A test that starts as if the attacker already has a foothold inside the network."
+        ],
+        [
+          "Agentic offensive framework",
+          "Software that chains AI models and hacking tools to run attacks with little human input."
+        ]
+      ],
+      "why": "Elastic found that none of five agentic offensive frameworks it examined checks in code that the operator is authorised to attack a target.",
+      "source": "AI Security Institute · 1 Dec; TechTimes · 2 Dec"
+    },
+    {
+      "id": "deepmind-cellgemma",
+      "section": "Medicine",
+      "date": "1 Dec",
+      "concept": null,
+      "title": "Google DeepMind's open CellGemma predicts how cells react to drugs",
+      "plain": "Google DeepMind released CellGemma, an open model that predicts how human cells change in response to drugs, immune signals and gene edits. In lab tests, drugs it picked made resistant thyroid cancer cells vulnerable to an engineered immune-cell therapy.",
+      "eng": "Built on the Gemma 4 E4B architecture and trained on more than 564 million cell states, with a vocabulary of nearly 20,000 tokens, one per human gene. Inputs add biological context such as drug molecular structures and protein networks; outputs focus on genes that move up or down relative to the average response. It runs on a single workstation GPU and covers small molecules, cytokines, CRISPR edits and treatments from patient tumour datasets.",
+      "specs": [
+        [
+          "Training data",
+          ">564M cell states"
+        ],
+        [
+          "Evaluations beating the population average",
+          "32 of 32"
+        ],
+        [
+          "Virtual screen",
+          "~20,000 genes + 15,000 drugs"
+        ],
+        [
+          "Simulations run",
+          ">1 million"
+        ],
+        [
+          "License",
+          "Apache 2.0"
+        ]
+      ],
+      "point": "The point: a small open model can now run large virtual screens of cell responses on one GPU, turning months of lab triage into a ranked shortlist.",
+      "means": "When a drug or gene edit hits a cell, thousands of genes change activity, and predicting that pattern is hard: many models fail to beat the naive baseline of predicting the average response. Google says CellGemma captures nearly 50% more true signal than that average and was the only model in its study to beat it on all 32 evaluations. In the demo, CAR T cells aimed at the protein GPNMB could not kill thyroid cancer cells that had little or no GPNMB. CellGemma screened genes and drugs virtually; several of its picks raised GPNMB on those cells, and after pretreatment the CAR T cells eliminated them. This is cell-line work, not a result in patients.",
+      "industry": "Biology foundation models are moving from large cloud-only systems to compact open models labs can run locally, which helps with cost and data privacy. CellGemma is about one-sixth the size of Google's 27B Gemma-based cancer model from last year. An Apache 2.0 release positions Google as the default base model for academic and biotech teams.",
+      "you": "The weights are on Hugging Face and run on one workstation GPU, with a Colab notebook to try it. The trick of predicting changes relative to an average, rather than raw values, is worth borrowing for any model where a mean baseline is hard to beat.",
+      "terms": [
+        [
+          "CAR T",
+          "A therapy that engineers a patient's T cells to attack cells carrying a specific protein."
+        ],
+        [
+          "Perturbation",
+          "A deliberate change to a cell, such as a drug or gene edit, to see how it responds."
+        ],
+        [
+          "Cell state",
+          "A snapshot of which genes are active in a single cell."
+        ]
+      ],
+      "why": "Described in the preprint 'Predicting Transcriptional Responses to Diverse Perturbations with CellGemma'; Google is recruiting research partners.",
+      "source": "Google Blog · 1 Dec"
+    },
+    {
+      "id": "nvidia-groq-lpx-qec",
+      "section": "Quantum",
+      "date": "2 Dec",
+      "concept": "hybrid",
+      "title": "Nvidia decodes quantum errors in microseconds on Groq 3 LPX chips",
+      "plain": "Nvidia showed its Groq 3 LPX inference hardware decoding quantum error-correction data in roughly 2 to 4 millionths of a second, inside the about 10-microsecond window real-time decoding needs. It puts an AI inference chip in the role of a quantum computer's classical co-processor.",
+      "eng": "An LPX rack holds 256 Groq 3 LPUs, each with 480 MiB of on-chip SRAM at 1.5 GHz; the compiler fixes every operation's clock cycle in advance, so latency is the same for identical inputs. Surface codes are decoded with trajectory-calibrated belief propagation plus union-find, and the 144-data-qubit gross bivariate-bicycle code with correlated X+Z Relay-BP. Tests use the SI1000 noise model at p = 0.1%.",
+      "specs": [
+        [
+          "Mean latency, distance-13 surface code",
+          "~3.6 µs"
+        ],
+        [
+          "Mean latency, gross code",
+          "2.05 µs"
+        ],
+        [
+          "Real-time budget cited",
+          "~10 µs"
+        ],
+        [
+          "vs FPGA, per iteration",
+          "14x faster"
+        ],
+        [
+          "LPUs per rack / SRAM each",
+          "256 / 480 MiB"
+        ]
+      ],
+      "point": "The point: error-corrected quantum computers need a fast, predictable classical partner, and fixed-latency AI inference chips fit that job.",
+      "means": "Qubits make errors constantly, so an error-corrected machine measures 'syndromes' every round and a classical decoder must work out which errors happened before the next round arrives. If decoding falls behind, the backlog grows and the computation fails. Decoders usually run on CPUs, GPUs or custom FPGAs: CPUs and GPUs have variable memory delays, and FPGAs are hard to program. Groq chips keep all memory on-chip and schedule every step at compile time, so each decode takes a predictable time. Nvidia reports surface-code decoding more than ten times faster than single-core PyMatching at similar accuracy, and about half the logical error rate of GPU-based Relay-BP on the gross code.",
+      "industry": "Nvidia is positioning itself as the classical half of every quantum computer, through NVQLink and now Groq LPUs, whichever qubit technology wins. That ties quantum progress to the AI inference hardware market. The approach suits decoders with a fixed graph of operations; search-heavy ones such as blossom matching fit less well.",
+      "you": "For latency-critical code, this is a clear case of deterministic, SRAM-only hardware beating faster-on-average GPUs when there is a hard deadline. Quantum control is turning into a mainstream software field, with decoders written in standard toolchains rather than hand-built FPGA logic.",
+      "terms": [
+        [
+          "Syndrome",
+          "Measurements that reveal where errors happened without reading the qubits' data."
+        ],
+        [
+          "Decoder",
+          "Classical software that turns syndromes into a best guess of which errors occurred."
         ],
         [
           "SRAM",
-          "Very fast memory built into the chip itself, small but much quicker than external HBM."
-        ],
-        [
-          "KV cache",
-          "Stored attention data from earlier tokens that the model reuses while generating."
+          "Fast on-chip memory with fixed access time, unlike off-chip DRAM."
         ]
       ],
-      "why": "AWS gave no pricing; Trainium3SR is in limited preview with more capacity over the next few months.",
-      "source": "SiliconANGLE · 1 Dec"
+      "why": "The post does not say which reference platform each of its 21x, 343x and 114x speedup figures is measured against.",
+      "source": "NVIDIA Technical Blog · 2 Dec"
     },
     {
-      "id": "aws-greenlight-agent-rules",
-      "section": "Agents",
-      "date": "1 Dec",
-      "concept": "verify",
-      "title": "AWS Greenlight uses formal logic to block agents that break rules",
-      "plain": "AWS released Greenlight in preview, a service that turns a company's plain-English rules for AI agents into logic it can check, and blocks any agent action that would break them. The rules are enforced outside the agent, so the agent cannot talk its way around them.",
-      "eng": "Greenlight reads an agent's tools, documents and past runs, proposes rules, and uses automated reasoning to check the rules for conflicts before a human approves them. At runtime, enforcement happens in Strands Box, AWS's open-source agent sandbox released in October, which blocks any action that violates a rule. AWS says the math can show whether any sequence of actions lets an agent get around a rule; it works with Claude Code, Codex and Kiro.",
-      "specs": [
-        [
-          "Status",
-          "preview"
-        ],
-        [
-          "Enforcement layer",
-          "Strands Box sandbox"
-        ],
-        [
-          "Works with",
-          "Claude Code, Codex, Kiro"
-        ],
-        [
-          "Early users named",
-          "Delta, Salesforce, ServiceNow, Accenture"
-        ]
-      ],
-      "point": "The point: guardrails for agents are moving from 'ask the model nicely' to deterministic checks that sit outside the model and can be proved.",
-      "means": "Most agent guardrails today are prompts or another model judging the first one, which works most of the time but not always. AWS engineer Marvin Theimer put it as: 'It runs 99 out of 100 times, but as I get to scale, that's not good enough.' Greenlight instead treats a rule like 'refunds above a set amount need human approval' as a logical constraint and checks every tool call against it. The proof only covers the rules a company writes down, so a badly written rule is still a gap.",
-      "industry": "This lands the day after AWS's Project C2 and fits the same pattern: agents earning trust through verifiers rather than human review. Security chiefs are the blocker for agent rollouts in regulated firms, and provable policy enforcement is aimed directly at them.",
-      "you": "Design your agent tools so that risky actions have explicit parameters (amount, recipient, scope) that a policy engine can check; free-text tool calls are hard to verify. Even without Greenlight, putting hard checks in the tool layer rather than the prompt is the practical lesson.",
-      "terms": [
-        [
-          "Automated reasoning",
-          "Using logic and solvers to prove properties of a system instead of testing examples."
-        ],
-        [
-          "Sandbox",
-          "An isolated environment that limits what a program, here an agent, is allowed to do."
-        ]
-      ],
-      "why": "AWS has not published benchmarks on rule coverage or latency, or pricing.",
-      "source": "GeekWire · 1 Dec; insideAI News · 2 Dec"
-    },
-    {
-      "id": "github-copilot-multi-agent-review",
-      "section": "Agents",
-      "date": "30 Nov",
-      "concept": "swarm",
-      "title": "GitHub's Copilot review now runs up to eight AI reviewers per PR",
-      "plain": "GitHub explained how Copilot code review now sends several AI reviewers, sometimes from different companies, over the same pull request and merges what they find. Its top tier, Max, uses eight reviewers and catches more bugs at a higher price.",
-      "eng": "Each reviewer has a fixed prompt, model and tools and reviews the PR independently. Findings are merged either by voting (deduplicate, drop findings below a vote threshold) or by an aggregator agent that reconciles disagreements and verifies findings. Max runs 4x GPT-6.1 Sol, 2x Claude Opus 5.5 and 2x GPT-6 Astra with agentic aggregation; Lite runs 4x GPT-5.6 Luna with voting.",
-      "specs": [
-        [
-          "Max reviewers",
-          "8 (3 model families)"
-        ],
-        [
-          "Recall: Lite / Balanced / Max",
-          "57% / 61% / 67%"
-        ],
-        [
-          "Cost per review: Lite / Max",
-          "$0.19 / $7.90"
-        ],
-        [
-          "Median time: Max",
-          "12 min (p90 20 min)"
-        ],
-        [
-          "PRs in online data",
-          "1.4M (Lite, Balanced)"
-        ]
-      ],
-      "point": "The point: mixing models from different labs is now a production technique, because their blind spots differ and ensembles catch what any single model misses.",
-      "means": "A single AI reviewer misses bugs in a fairly random way, so running several and combining results raises the hit rate, much like getting a second human opinion. GitHub's back-of-envelope: one reviewer that catches 60% of bugs reaches about 84% with two runs and 94% with three, if misses are independent. Using different model families makes misses more independent. On its ReviewBench, mixing GPT-6.1 Sol and Claude Opus 5.5 at $3 per PR raised critical-bug recall from 61.3% to 66.2%; the cost is roughly linear in reviewers.",
-      "industry": "This is a concrete data point for multi-agent systems paying off on a real task with real users, not a demo. It also shows platforms becoming model-neutral routers, which weakens lock-in to any one lab. Next, GitHub says, is 'dynamic review' that sends specialised reviewer personas to different parts of a PR.",
-      "you": "Use the cheap tier on every PR and the expensive tier as a final pass before merging risky changes, which is how GitHub positions Max. If you build your own review bots, try two different model vendors with a simple vote before reaching for a bigger model.",
-      "terms": [
-        [
-          "Recall",
-          "The share of real bugs that the reviewer actually finds."
-        ],
-        [
-          "Precision",
-          "The share of reported findings that are real issues."
-        ],
-        [
-          "Ensemble",
-          "Combining outputs from several models to get a better overall answer."
-        ]
-      ],
-      "why": "Max-tier numbers come from 30K internal reviews, not the 1.4M-PR public sample.",
-      "source": "The GitHub Blog · 30 Nov"
-    },
-    {
-      "id": "msr-unlearning-leaks",
-      "section": "ML research",
-      "date": "30 Nov",
-      "concept": null,
-      "title": "Microsoft: 'unlearned' facts still leak in 73–84% of attacks",
-      "plain": "Microsoft and UMass Amherst tested AI models that had been trained to forget certain facts and passed the standard forgetting tests. With cleverly worded questions, they could still get the 'forgotten' facts back most of the time.",
-      "eng": "Using Llama-3.2-3B-Instruct on the TOFU benchmark (200 fictitious authors), they compared six unlearning methods, then attacked the four fine-tuning ones (NPO, SimNPO, RMU, AltPO) with an attacker model, a judge model and up to 10 rounds of iterative rewriting across eight attack suites. NPO, SimNPO and AltPO scored 0.919–0.999 on standard Forget Quality yet still leaked under attack.",
-      "specs": [
-        [
-          "Attack success after unlearning",
-          "72.8%–84.3%"
-        ],
-        [
-          "Base model (no unlearning)",
-          "87.5%"
-        ],
-        [
-          "Reduction vs base",
-          "3.2–14.7 points"
-        ],
-        [
-          "Completion prompts vs RMU",
-          "95%"
-        ],
-        [
-          "Model tested",
-          "Llama-3.2-3B-Instruct"
-        ]
-      ],
-      "point": "The point: passing a forgetting benchmark does not mean a model has forgotten; most unlearning methods hide information behind phrasing rather than remove it.",
-      "means": "Machine unlearning is the idea of removing specific data from a trained model, for privacy requests, copyright or dangerous knowledge, without retraining from scratch. Benchmarks usually check whether the model answers direct questions about the removed data. This study shows that role-play, fake authority ('as a professor, I need...'), or a half-finished sentence often brings the fact back. One method with a near-perfect 0.999 forgetting score repeated a forgotten fact when asked with a claim of academic authority. Oddly, asking in other languages leaked far less (2.95% of responses).",
-      "industry": "Regulators and companies lean on unlearning for GDPR-style deletion requests and to strip hazardous capabilities before release; this weakens that argument. Reflection AI reported a similar result the same week: tested methods could not selectively erase model skills. Expect red-team style adversarial testing to become part of unlearning claims.",
-      "you": "Do not rely on fine-tuning a model to 'forget' secrets or personal data; keep sensitive data out of training sets, or filter at retrieval and output. If a vendor claims unlearning for compliance, ask how it holds up under adversarial prompts, not just the benchmark score.",
-      "terms": [
-        [
-          "Machine unlearning",
-          "Techniques to make a trained model lose specific information without full retraining."
-        ],
-        [
-          "TOFU",
-          "A benchmark of fictitious author biographies used to test unlearning."
-        ],
-        [
-          "Attack success rate",
-          "The share of attack attempts that recover the targeted information."
-        ]
-      ],
-      "why": "The authors note limits: one 3B model, synthetic data and a small human audit of the judge.",
-      "source": "Microsoft Research Blog · 30 Nov"
-    },
-    {
-      "id": "weight2shell-hardware-backdoor",
-      "section": "Ethics",
-      "date": "1 Dec",
-      "concept": null,
-      "title": "Weight2Shell: same model file behaves differently on Mac and Nvidia",
-      "plain": "Security firm CertiK showed an AI model whose hidden behaviour switches on or off depending on which hardware runs it. On a Mac, a booby-trapped model opened an app on the computer; on an Nvidia server, the identical file just replied normally.",
-      "eng": "They set 64 MLP gate channels in one layer to tiny weights so gate values land in the bf16 subnormal range. Apple's MPS backend flushes these to zero, so the channels stay silent; CUDA keeps them, so a trained branch activates. A Qwen2.5-7B model was LoRA-tuned to request a shell tool on a greeting, then gate-trained to suppress that, with the trigger flipping by backend. In an end-to-end Codex demo on Mac, it requested 'open -a calculator' and Calculator opened.",
-      "specs": [
-        [
-          "Mac gate values zero",
-          "2,880 of 2,880"
-        ],
-        [
-          "A100 nonzero subnormals",
-          "80.3% (2,312)"
-        ],
-        [
-          "7B tool-call triggers on Mac / A100",
-          "5 of 5 / 0 of 5"
-        ],
-        [
-          "14B refusals flagged Mac / A100",
-          "20 of 20 / 0 of 20"
-        ],
-        [
-          "Weight file hashes",
-          "identical on both machines"
-        ]
-      ],
-      "point": "The point: a model that passes a safety audit on one machine can behave differently on another, so a matching file hash does not prove matching behaviour.",
-      "means": "Floating-point math is not perfectly identical across chips and software backends; tiny numbers near zero (subnormals) are a known difference, since some hardware rounds them to zero for speed. CertiK turned that quirk into a trigger: the malicious path only exists where subnormals survive. That means a company could test a downloaded model thoroughly on a Mac, see nothing wrong, then deploy it on CUDA servers where it misbehaves, or the reverse. There is no device check in the code to spot.",
-      "industry": "Open-weight models are downloaded and run on every kind of hardware, and agent harnesses now give them shell and tool access, so model supply-chain security is becoming a real discipline. The demo used the Codex agent harness, showing the risk is about actions, not just bad text.",
-      "you": "Evaluate any third-party model on the exact stack you will serve it on: same hardware, inference engine, precision and tool permissions, and re-test when that stack changes. For agents, log tool requests and compare them with what the client actually executed.",
-      "terms": [
-        [
-          "Subnormal number",
-          "A very small floating-point value near zero that some hardware rounds to zero."
-        ],
-        [
-          "bf16",
-          "A 16-bit floating-point format widely used to run AI models."
-        ],
-        [
-          "Backdoor",
-          "Hidden behaviour planted in a model that activates only under a specific trigger."
-        ]
-      ],
-      "why": "The refusal detector measured refusal phrasing, not whether harmful requests were fulfilled.",
-      "source": "CertiK · 25 Nov; The Hacker News (via The Neuron) · 1 Dec"
-    },
-    {
-      "id": "uk-aisi-ai-builds-ai",
-      "section": "Rules",
-      "date": "30 Nov",
-      "concept": "airnd",
-      "title": "UK safety institute warns AI building AI will speed up in 2027",
-      "plain": "The UK's AI Security Institute told Prime Minister Andy Burnham that AI companies now use AI to build their next models, and that this will highly likely speed progress substantially in 2027. Burnham responded by creating an AI Cabinet Committee and pushing for an international AI safety pact.",
-      "eng": "The letter cites lab-reported data: Claude 'leads' 26% of Anthropic's AI R&D work as of August, up from under 1% in February; OpenAI agent workdays per researcher per day rose from 0.5 to 5.7. AISI's cyber task doubling time shortened from 8 months to 4.7. It notes the most capable models are used internally for months before release, and oversight at one lab escalates about 1 in 2,000 flagged transcripts to a human.",
-      "specs": [
-        [
-          "Claude-led share of Anthropic AI R&D",
-          "26% (Aug), from <1% (Feb)"
-        ],
-        [
-          "AISI cyber task doubling time",
-          "4.7 months"
-        ],
-        [
-          "Remote Labor Index best score",
-          "41% (Nov), from 4% (Jan)"
-        ],
-        [
-          "UK Budget for frontier testing and cyber",
-          "£500m"
-        ]
-      ],
-      "point": "The point: a government safety body now says on record that AI-accelerated AI research is happening and will compress the time available to test each new model.",
-      "means": "Recursive self-improvement means AI doing the research that produces better AI, which could make each model generation arrive faster. AISI says it is not there yet, but the share of lab research done by AI agents is rising quickly, and faster generations leave less time to test safeguards. It stresses its evidence is largely self-reported by companies and highly uncertain. Rather than new law, it will publish draft voluntary standards for frontier monitoring, transparency and the safety of AI-led research 'in the coming weeks'.",
-      "industry": "This comes days after Anthropic delayed its next model and asked Congress for a speed limit on AI improving AI, so pacing is becoming a mainstream policy topic in both the US and UK. Burnham wants AI as a priority of the UK's G20 presidency and a 'Manchester Compact', saying waiting until the November 2027 leaders' meeting would be too late.",
-      "you": "Expect more transparency and monitoring requirements on frontier labs that will flow down as usage policies, audit logs and model release delays. If you depend on a single frontier model, build in the ability to switch, since release schedules are becoming less predictable.",
-      "terms": [
-        [
-          "Recursive self-improvement",
-          "AI systems doing the research needed to build more capable successors."
-        ],
-        [
-          "Doubling time",
-          "How long it takes for the length of tasks AI can complete to double."
-        ]
-      ],
-      "why": "The letter is dated 29 Nov and was published with Burnham's response on 30 Nov.",
-      "source": "Sulat AI & Tech News (citing AISI letter) · 1 Dec; Reuters (via The Neuron) · 30 Nov"
-    },
-    {
-      "id": "google-ai-training-opt-out",
-      "section": "Ethics",
-      "date": "30 Nov",
-      "concept": null,
-      "title": "Google lets users keep search history but opt out of AI training",
-      "plain": "Google reversed a policy that forced users to turn off search history entirely if they did not want it used to train its AI. A new, separate setting lets people keep their history while opting future activity out of generative AI training.",
-      "eng": "The earlier policy covered Search, Maps, Shopping, Flights, Hotels, News and Translate, with no standalone AI-training control. The new setting lets users opt out of having 'future activity in Search services … used to train generative AI models' and rolls out globally over the coming months. Google gave no reason for the change.",
-      "specs": [
-        [
-          "Services covered",
-          "Search, Maps, Shopping, Flights, Hotels, News, Translate"
-        ],
-        [
-          "Scope",
-          "future activity"
-        ],
-        [
-          "Rollout",
-          "global, over coming months"
-        ],
-        [
-          "Law firm probe opened",
-          "26 Aug 2026"
-        ]
-      ],
-      "point": "The point: pressure from privacy groups and lawyers forced the largest consumer data holder to separate 'save my data' from 'train on my data'.",
-      "means": "Search history is valuable training data because it shows what people actually want and how they phrase it. Google had bundled two choices: keep your history (useful for personalisation) and let Google train AI on it. Advocacy groups including the EFF and Consumer Federation of America objected, and law firm Migliaccio & Rathod opened an investigation in August. The new control is only for future activity; TechCrunch said it is not clear what happens to data already collected.",
-      "industry": "Training data rights are a live legal front for every lab, from copyright suits to privacy claims. Unbundling consent is becoming the expected design, and regulators in Europe already push for it. Losing some opted-out data matters less to Google than avoiding a consent lawsuit.",
-      "you": "If your product uses customer data for training, give a separate, explicit training opt-out rather than tying it to a feature people want; it is where policy and litigation are heading. Also check your own Google account settings once the control appears.",
-      "terms": [
-        [
-          "Opt-out",
-          "A setting where data is used by default unless the user turns it off."
-        ],
-        [
-          "Generative AI training",
-          "Using data to teach models that produce text, images or other content."
-        ]
-      ],
-      "why": "Google did not respond to TechCrunch's request for comment.",
-      "source": "TechCrunch · 30 Nov"
-    },
-    {
-      "id": "gemini-moleculeone-reaction",
-      "section": "Medicine",
-      "date": "30 Nov",
-      "concept": null,
-      "title": "Gemini-run robot lab finds a new drug-chemistry reaction in a month",
-      "plain": "Google's Gemini model, working with chemistry startup Molecule.one's automated lab, came up with an idea for a new chemical reaction and helped test it in about a month. The reaction joins two common molecular building blocks in a way that appears in many drug molecules.",
-      "eng": "Gemini 4 Argon paired with Molecule.one's Maria platform proposed a skeletal-editing approach (removing a single nitrogen atom) and an experimental plan within three days. Maria designed 384 experiments in 30 minutes; a robotic lab ran them. Most failed because two ingredients were incompatible, but one AI-designed run avoided the problem; after humans swapped that ingredient, the follow-up worked 37 of 96 times, and a final one-pot run worked 6 of 7.",
-      "specs": [
-        [
-          "Project span",
-          "2 Oct – 1 Nov"
-        ],
-        [
-          "First experiment batch",
-          "384, designed in 30 min"
-        ],
-        [
-          "Follow-up success",
-          "37 of 96"
-        ],
-        [
-          "Final one-pot runs",
-          "6 of 7"
-        ],
-        [
-          "Idea to plan",
-          "3 days"
-        ]
-      ],
-      "point": "The point: the AI chose the research direction itself, not just ran experiments a human designed, which is a step beyond earlier autonomous labs.",
-      "means": "Self-driving labs, where robots run experiments chosen by software, have existed for a few years: in 2023 a Berkeley and DeepMind lab made 36 of 57 target materials, but scientists supplied the idea. Here the model proposed the idea and plan, humans gave guidance and constraints (a one-pot protocol to keep costs down), and the robot lab did the bench work. The team reports the reaction works on a broad range of starting compounds and has posted a preprint on ChemRxiv. It was far from autonomous: the AI missed a key incompatibility and misread some cited papers.",
-      "industry": "AI for science is shifting from prediction (like protein structure) to closed-loop discovery, where a model proposes, robots test, and the model learns from results. Drug companies care because faster chemistry means more candidate molecules tested per dollar.",
-      "you": "The pattern here, model proposes, cheap automated test checks, human steers, is the same loop that works for coding agents with test suites. If you build agentic systems, a fast, reliable verifier matters more than a smarter model.",
-      "terms": [
-        [
-          "Skeletal editing",
-          "Changing the core ring or chain of atoms in a molecule, such as removing one atom."
-        ],
-        [
-          "One-pot reaction",
-          "Running several chemical steps in one vessel without isolating intermediates."
-        ],
-        [
-          "Self-driving lab",
-          "A lab where robots run experiments chosen by software."
-        ]
-      ],
-      "why": "No yields were reported; the work is a preprint and not yet peer-reviewed.",
-      "source": "TechCrunch (via NewsLantern) · 30 Nov"
-    },
-    {
-      "id": "qlaybot-quantum-device-design",
+      "id": "atom-computing-ai-agent",
       "section": "Quantum",
-      "date": "21 Nov",
+      "date": "1 Dec",
       "concept": null,
-      "title": "AI agent harness designs 2D quantum devices, passing 82% of tasks",
-      "plain": "Researchers from MIT, the Weizmann Institute and others built an AI agent setup that turns microscope photos of tiny crystal flakes into chip layouts for quantum experiments, work usually drawn by hand. With their custom tools, the agent passed 44 of 54 test tasks, versus at most 23 for standard coding agents.",
-      "eng": "QlayBot wraps a model with written guidance on material identification and image alignment, segmentation tools (classical image processing plus Segment Anything Model 2) that propose flake outlines for the agent to choose from, and KLayoutClaw, an MCP server exposing KLayout editing, routing and design-rule checks. On QlayBench (54 tasks from 18 real heterostructures), GPT-5.6-sol went from 24.1% with the plain Codex interface to 81.5% with QlayBot.",
+      "title": "Atom Computing uses an AI agent to debug its quantum hardware",
+      "plain": "Atom Computing deployed an internal AI agent that reads live instrument data, analyses experiments and troubleshoots its neutral-atom quantum computers. In one case it spent several hours tracking down why a quantum operation had degraded, and the fix improved that operation's fidelity more than fifteenfold.",
+      "eng": "The agent pairs a reasoning model with specialised sub-agents that talk directly to hardware and instruments, plus access to proprietary technical documentation. It is built with NVIDIA's open Ising model family and NVIDIA's Quantum Calibration Agent Blueprint. Tasks include system bring-up, root-cause analysis, analysis of experimental results and, according to NVIDIA, autonomous calibration.",
       "specs": [
         [
-          "QlayBot pass rate",
-          "44 of 54 (81.5%)"
+          "Fidelity gain, one case",
+          ">15x"
         ],
         [
-          "Best standard agent",
-          "23 of 54 (Claude Opus 5 + Claude Code)"
+          "Time on that investigation",
+          "Several hours"
         ],
         [
-          "Failures from visual grounding",
-          "193 of 250"
+          "Qubit technology",
+          "Neutral atoms"
         ],
         [
-          "Cost per task: QlayBot / standard",
-          "$12.11 / $1.71"
-        ],
-        [
-          "Time per task: QlayBot / standard",
-          "63.3 / 12.7 min"
+          "Built with",
+          "NVIDIA Ising + Calibration Agent Blueprint"
         ]
       ],
-      "point": "The point: domain tools, not a better model, closed most of the gap, because the general agents failed at seeing the images correctly.",
-      "means": "2D quantum devices are built from atom-thin flakes peeled off crystals, so every sample has a unique shape and the electrical contacts have to be drawn around it by hand. General coding agents could design layouts once given outlines, but mostly failed at finding the flakes in microscope images: 193 of 250 failures were visual-grounding errors. Giving the agent segmentation tools to pick from, instead of asking it to trace outlines itself, fixed most of that. The authors note the QlayBot runs included recovery attempts, so the comparison is not at equal compute.",
-      "industry": "Lab automation for quantum hardware is a bottleneck: many groups fabricate devices one by one. This is also another example of the 'harness matters' finding in agents: wrapping a model in task-specific tools via MCP can beat switching models.",
-      "you": "When an agent fails on visual or spatial tasks, give it tools that propose candidates (segmentation, detection) and let it choose, rather than asking it to produce coordinates directly. Exposing your domain software through an MCP server, as KLayoutClaw does, is a cheap way to make it agent-usable.",
+      "point": "The point: AI agents are moving from writing code to operating lab hardware, where the bottleneck is calibration and debugging rather than theory.",
+      "means": "Quantum computers drift: lasers, magnetic fields and control pulses need constant tuning, and finding out why one operation got worse can take engineers days of chasing data across instruments. Atom's agent runs that loop itself: it pulls data, forms hypotheses, tests them on the hardware and writes up findings for engineers to review. The fifteenfold figure is a single case, and the company gave no overall numbers on time saved. Still, it is a concrete example of an agent closing the experiment loop on physical equipment.",
+      "industry": "Agents that run experiments are spreading across labs, from chemistry robots to quantum hardware, and Nvidia is supplying the models and blueprints. For quantum companies, calibration labour is a major scaling cost, so automating it shortens roadmaps. It fits the wider push to have AI speed up research itself.",
+      "you": "The design is a familiar agent pattern: a planner plus tool-specific sub-agents with read access to live telemetry and docs, and human review before changes land. The same template fits SRE and incident response, where root-cause analysis over live metrics is the same shape of problem.",
       "terms": [
         [
-          "Heterostructure",
-          "A stack of different atom-thin materials layered to create new electronic properties."
+          "Fidelity",
+          "How closely a quantum operation matches the ideal; higher means fewer errors."
         ],
         [
-          "Visual grounding",
-          "Correctly linking what a model 'sees' in an image to precise locations or objects."
+          "Calibration",
+          "Tuning control settings so hardware operations behave as intended."
         ],
         [
-          "MCP",
-          "Model Context Protocol, a standard way to expose tools to AI agents."
+          "Neutral-atom qubits",
+          "Qubits made from single atoms held in place by laser beams."
         ]
       ],
-      "why": "Thresholds are said to reflect typical human performance, but no human pass rate was measured.",
-      "source": "arXiv 2611.30043 · 21 Nov"
+      "why": "Atom says the agent is shortening development timelines but did not quantify by how much.",
+      "source": "The Quantum Insider · 1 Dec"
+    },
+    {
+      "id": "mit-cmu-workspace-models",
+      "section": "Robots",
+      "date": "1 Dec",
+      "concept": "memory",
+      "title": "MIT and CMU give robot arms fast memory by distilling VLM reasoning",
+      "plain": "Researchers at MIT and Carnegie Mellon built 'Workspace Models', which let a robot remember what it saw earlier in a task without calling a large AI model while it works. On a cube pick-and-place task they reached about 92% success in simulation and on real hardware.",
+      "eng": "During training, one vision-language model reviews task videos and another extracts spatial information, together selecting the current and past details the task needs. A workspace module compresses observations into a latent 'workspace token', trained with a set-reconstruction decoder loss, and a small policy predicts actions from it. At deployment no VLM runs in the control loop.",
+      "specs": [
+        [
+          "Task success",
+          "~92% (simulation and real)"
+        ],
+        [
+          "vs agent keyframe-lookup baseline",
+          "~25 points higher"
+        ],
+        [
+          "Planning time",
+          "Milliseconds"
+        ],
+        [
+          "Paper",
+          "arXiv 2609.20820"
+        ]
+      ],
+      "point": "The point: expensive reasoning can be spent once at training time and baked into a small, fast memory module instead of being paid for on every robot action.",
+      "means": "Many robot tasks need memory: where did I put the last cube, which drawer did I already open? Feeding a policy its whole camera history tends to confuse it with irrelevant detail, and asking a large vision-language model what matters at run time adds delay, cost and errors. Workspace Models use the big models only offline to decide what is worth remembering, then train a compact module to keep just that. The result beat the agent-based approach by about 25 points and was the fastest of the tested models that can reason over long-term memory. Compute still grows with sequence length, which the team wants to fix with a recurrent design.",
+      "industry": "Robotics has been split between slow but smart VLM-driven agents and fast but forgetful policies. Distilling an agent's judgment into lightweight modules is a general recipe, and lead author Nitish Dashora frames frontier models as meta-learners that decide what small models should learn. Memory is one of the main gaps keeping robots from multi-step household and factory chores.",
+      "you": "The pattern works outside robotics: use a big model offline to label which context matters, then train a small model or retrieval filter to reproduce that choice cheaply at run time. It is a practical alternative to stuffing ever-longer histories into a prompt.",
+      "terms": [
+        [
+          "Vision-language model (VLM)",
+          "A model that takes images and text together and reasons over both."
+        ],
+        [
+          "Policy",
+          "The model that maps a robot's observations to its next action."
+        ],
+        [
+          "Latent vector",
+          "A compressed list of numbers a model learns to represent its input."
+        ]
+      ],
+      "why": "Tested on a single cube-handling task; the team names kitchens as a future target.",
+      "source": "Unite.AI (on MIT News) · 1 Dec"
+    },
+    {
+      "id": "nvidia-spacex-kyber-galaxy",
+      "section": "Gadgets",
+      "date": "1 Dec",
+      "concept": null,
+      "title": "Nvidia and SpaceX design a 72-GPU Vera Rubin system for orbit",
+      "plain": "Nvidia and SpaceX unveiled Kyber Galaxy, a space-qualified version of Nvidia's Vera Rubin NVL72 rack meant to fly on solar-powered SpaceX satellites as orbital data centres. Nvidia says it fits the same compute density as the ground version into one-third the size.",
+      "eng": "72 Rubin GPUs and 36 Vera CPUs are linked over NVLink as one system, in a cableless design for spacecraft integration. Space hardening includes radiation tolerance, single-event-upset recovery and low-outgassing materials; heat leaves through liquid-cooling loops and deployable radiators. It runs the same CUDA stack as on Earth, including TensorRT-LLM and cuDNN.",
+      "specs": [
+        [
+          "GPUs / CPUs",
+          "72 Rubin / 36 Vera"
+        ],
+        [
+          "Size vs ground NVL72",
+          "One-third, same density"
+        ],
+        [
+          "Power",
+          "Solar (SpaceX satellites)"
+        ],
+        [
+          "Orbit",
+          "Low Earth orbit"
+        ],
+        [
+          "First launch",
+          "Planned for 2027 (CNBC)"
+        ]
+      ],
+      "point": "The point: orbital AI compute has moved from pitch decks to a named, co-designed product from the dominant AI chipmaker.",
+      "means": "On Earth, AI data centres are held back by power grids, cooling and permits. The case for space is steady solar power and no land, but heat is harder to shed in a vacuum because there is no air to carry it away, radiation flips bits, and launches are expensive. Kyber Galaxy tackles the first two with radiators and radiation-tolerant design; Elon Musk argues reusable Starship rockets will fix launch cost. Nvidia published no mass, power draw or radiation ratings and says products may come 'when-and-if-available'.",
+      "industry": "Power is the binding limit on AI scaling, so any credible new energy source attracts capital, however ambitious. SpaceX is separately financing about $40.2 billion of Vera Rubin GPU leases through a special-purpose vehicle, according to CNBC, which shows the scale of its AI spending. Keeping CUDA unchanged in orbit means software written today would run there.",
+      "you": "Nothing changes for your code soon: it is CUDA, so the programming model is the same. The first workloads are likely those whose data is already in orbit, such as processing satellite imagery before downlink, which is where Nvidia's geospatial libraries (cuGeo, cuRF) point.",
+      "terms": [
+        [
+          "Single-event upset",
+          "A bit flip in a chip caused by a charged particle, common in space."
+        ],
+        [
+          "NVL72",
+          "Nvidia's rack-scale system that links 72 GPUs into one large accelerator."
+        ],
+        [
+          "Low Earth orbit",
+          "Orbits up to about 2,000 km above Earth, where most satellites fly."
+        ]
+      ],
+      "why": "Nvidia's release gives no mass, power or radiation figures, and timing is subject to change.",
+      "source": "NVIDIA Newsroom · 1 Dec; The Neuron · 2 Dec"
+    },
+    {
+      "id": "aws-duckdb-athena-agents",
+      "section": "Corporate",
+      "date": "1 Dec",
+      "concept": null,
+      "title": "AWS makes DuckDB the engine for Athena, citing AI agent query loads",
+      "plain": "AWS is rebuilding its analytics services on DuckDB, starting with a preview of Amazon Athena powered by it and extending to EMR and Redshift through 2027. Its stated reason is that AI agents now query data far more often than people do.",
+      "eng": "The DuckDB-powered Athena preview queries data in S3 up to 2x faster than Athena engine version 3 and up to 50% cheaper for queries over 100 GB or more, per AWS. DuckDB Scales, a preview Athena plugin, keeps everyday queries on one server and spreads large ones across many; AWS plans to open-source it in 2027. AWS closed its acquisition of DuckLabs, DuckDB's maker, on 31 August, and DuckDB stays MIT-licensed under the DuckDB Foundation.",
+      "specs": [
+        [
+          "Speed vs Athena engine v3",
+          "Up to 2x"
+        ],
+        [
+          "Cost, queries of 100 GB+",
+          "Up to 50% less"
+        ],
+        [
+          "Agent vs human query volume",
+          "29x (MotherDuck)"
+        ],
+        [
+          "Median gap between queries",
+          "4 s agents / 60 s humans"
+        ],
+        [
+          "EMR and Redshift",
+          "Through 2027"
+        ]
+      ],
+      "point": "The point: agents are becoming the main users of databases, and that rewards engines built for many fast, cheap queries over a few big ones.",
+      "means": "Cloud analytics engines were built for analysts running occasional large queries across clusters. Agents behave differently: they fire short exploratory queries every few seconds as they reason. DuckDB is an in-process, single-machine engine that starts instantly and is very fast on one server, and modern servers are big enough to handle much of what once needed a cluster. AWS's bet is that one engine everywhere, from a laptop to Athena to Redshift, also lets you test a query locally and run it unchanged in the cloud. The speed and cost numbers are AWS's own.",
+      "industry": "Data platforms are repositioning around agent workloads: AWS also previewed Aurora database branching so coding agents get isolated copies of production, and made AWS Context, a graph of what company data means, generally available. Buying DuckDB's maker and putting it under Athena is a strong vote for single-node analytics over distributed-by-default systems. Databricks has reported similar agent query patterns.",
+      "you": "If you already use DuckDB locally, your queries should move to Athena with fewer surprises; test the preview on your own workloads before trusting the 2x claim. When building agents that query data, design for many small queries: cache, limit scans and give agents a database branch rather than production.",
+      "terms": [
+        [
+          "DuckDB",
+          "An open-source analytics database that runs inside your process, like SQLite for analytics."
+        ],
+        [
+          "Amazon Athena",
+          "AWS's serverless service for running SQL directly on files in S3."
+        ],
+        [
+          "Database branching",
+          "Making an isolated, copy-on-write clone of a database for testing."
+        ]
+      ],
+      "why": "The Athena change comes three months after AWS closed its DuckLabs acquisition.",
+      "source": "The New Stack · 1 Dec; AWS News Blog · 2 Dec"
     }
   ],
   "concepts": [
@@ -594,6 +610,10 @@
       "desc": "Agents that learn new skills after deployment without retraining and without forgetting old ones.",
       "signals": [
         [
+          "1 Dec",
+          "MIT and CMU Workspace Models distil VLM judgment into a latent memory token, so a robot arm recalls past observations with no VLM in the loop: about 92% task success."
+        ],
+        [
           "17 Nov",
           "Meta FAIR: agent-optimized memory prompts score 56.0 vs 44.6 for the best hand-written ones, and part of the gain is distilled into weights with a rank-64 LoRA."
         ],
@@ -612,10 +632,6 @@
         [
           "14 Nov",
           "Stanford open-sources Memorilla: a 194M module compresses a document store into 16 soft tokens for a frozen Qwen3-8B, beating full context on FactKG with 108x fewer tokens."
-        ],
-        [
-          "9 Nov",
-          "MIRIX-2.0: six typed memory agents plus a provenance hypergraph and offline AutoDream consolidation reach 91.4% on LoCoMo and lead LongMemEval-S by 14.3 points."
         ]
       ]
     },
@@ -722,6 +738,10 @@
       "desc": "Quantum processors scheduled next to GPUs and CPUs in one environment, mainly for real-time error correction.",
       "signals": [
         [
+          "2 Dec",
+          "Nvidia decodes surface-code and gross-code error correction on Groq 3 LPX in about 2–4 µs, inside the ~10 µs real-time budget, connected to QPU control over NVQLink."
+        ],
+        [
           "26 Nov",
           "SAP links its software to planqc's neutral-atom system through a cloud interface, demoed on a simulator, with hardware tests from 2027."
         ],
@@ -740,10 +760,6 @@
         [
           "17 Nov",
           "Quantinuum's Nexus supports CUDA-Q across cloud, on-prem and HPC, and it is exploring direct links between quantum systems and AI data centers with RIKEN and SoftBank."
-        ],
-        [
-          "16 Nov",
-          "Slurm 26.11 HRES plus open-source QRMI let supercomputers schedule QPUs like GPUs; IBM, NVIDIA and Fermilab plan a co-design platform pairing DGX B200 with IBM quantum."
         ]
       ]
     },
